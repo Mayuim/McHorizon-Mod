@@ -1,6 +1,7 @@
 package com.mchorizon;
 
 import com.mchorizon.gun.GunState;
+import com.mchorizon.pad.BoostPadModels;
 import com.mchorizon.gun.GunTuning;
 import com.mchorizon.net.GunPayload;
 import com.mojang.brigadier.arguments.FloatArgumentType;
@@ -24,6 +25,7 @@ public class HorizonClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		GunTuning.load();
+		BoostPadModels.register();
 
 		// Registering the receiver also tells the server we listen on mchorizon:gun,
 		// which is how MCEvents knows the mod is installed.
