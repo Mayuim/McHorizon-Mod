@@ -22,6 +22,8 @@ jobs:
         run: ./gradlew build || ./gradlew build
       - name: Check mixin targets exist in Minecraft
         run: python3 scripts/check_mixin_targets.py
+      - name: Dump fabric (temporary)
+        run: python3 scripts/dump_fabric.py || true
       - name: Upload mod jar
         uses: actions/upload-artifact@v7
         with:
