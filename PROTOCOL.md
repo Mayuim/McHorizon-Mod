@@ -14,6 +14,7 @@ Every field is optional; a message can carry several.
 | `"shot": true` | You just fired: play the recoil kick. |
 | `"reload": <ticks>` | A reload started that lasts this many ticks. `0` = reload finished or cancelled. |
 | `"left": <ticks>` | With `reload`: ticks still to go (for a reload already in progress). |
+| `"pads": {...}` | Boost pad settings, sent when you join: `enabled`, `jumpCarpet`, `launchCarpet`, `jumpPower`, `launchUp`, `launchDelay`, `launchForward`, `launchLift`. The mod then launches you itself the instant you touch a jump/launch pad. |
 | `"reset": true` | Forget everything (sent when you leave a game). |
 
 Paint guns are recognized by the item tag MCEvents puts on them:

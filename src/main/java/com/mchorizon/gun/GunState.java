@@ -45,6 +45,9 @@ public final class GunState {
 				reloadTotal = Math.max(0, len);
 				reloadLeft = reloadTotal == 0 ? 0 : Mth.clamp(left, 0, reloadTotal);
 			}
+			if (o.has("pads") && o.get("pads").isJsonObject()) {
+				com.mchorizon.pad.PadPhysics.configure(o.getAsJsonObject("pads"));
+			}
 			if (o.has("reset") && o.get("reset").getAsBoolean()) {
 				clear();
 			}

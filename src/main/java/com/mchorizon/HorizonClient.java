@@ -2,6 +2,7 @@ package com.mchorizon;
 
 import com.mchorizon.gun.GunState;
 import com.mchorizon.pad.BoostPadModels;
+import com.mchorizon.pad.PadPhysics;
 import com.mchorizon.gun.GunTuning;
 import com.mchorizon.net.GunPayload;
 import com.mojang.brigadier.arguments.FloatArgumentType;
@@ -31,8 +32,12 @@ public class HorizonClient implements ClientModInitializer {
 		// which is how MCEvents knows the mod is installed.
 		PayloadTypeRegistry.playS2C().register(GunPayload.TYPE, GunPayload.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(GunPayload.TYPE, (payload, context) -> GunState.handle(payload.json()));
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> GunState.clear());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			GunState.clear();
+			PadPhysics.reset();
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(GunState::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(PadPhysics::tick);
 
 		// guns with a red dot: no crosshair while aiming, the dot is your crosshair
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (g, delta) -> {
