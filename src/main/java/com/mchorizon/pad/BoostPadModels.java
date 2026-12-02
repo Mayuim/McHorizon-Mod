@@ -18,8 +18,8 @@ import java.util.function.Predicate;
 
 /**
  * MCC-style 3x3 boost pads. The server's resource pack gives each pad carpet (magenta = speed,
- * brown = jump, green = launch) its normal 1x1 pad on top, plus 9 hidden "big pad" tiles (tint
- * index 0..8, flat at the bottom). When pads are laid out in a 3x3 (or 6x6, 9x9...) square, this
+ * brown = jump, green = launch) its normal 1x1 pad on top, plus hidden pictures flat at the bottom:
+ * the 9 big-pad tiles and the single pad, each already turned all 4 ways (tint index 0..39). When pads are laid out in a 3x3 (or 6x6, 9x9...) square, this
  * swaps the 1x1 top for the right tile, so the whole square shows one big pad with a border.
  * Players without the mod just see the 1x1 pads.
  */
@@ -105,45 +105,16 @@ public final class BoostPadModels {
 		@Override
 		public void emitQuads(QuadEmitter emitter, BlockAndTintGetter view, BlockPos pos, BlockState state, RandomSource random,
 				Predicate<@Nullable Direction> cullTest) {
+			// the resource pack has every picture already turned all 4 ways (tint index = which one):
+			// 0..35 = big-pad tile (turns * 9 + tile), 36..39 = the single pad turned 0..3 times
 			int grid = tile(view, pos, state.getBlock());
 			int k = turns(view, anchor(view, pos, state.getBlock()));
-			int tile = grid;
-			if (grid >= 0 && k > 0) {
-				// the big picture turns as a whole: this spot shows the tile that turned into it
-				int gx = grid % 3, gz = grid / 3;
-				for (int i = 0; i < k; i++) {
-					int sx = gz, sz = 2 - gx;
-					gx = sx;
-					gz = sz;
-				}
-				tile = gz * 3 + gx;
-			}
-			final int want = tile;
+			int want = grid >= 0 ? k * 9 + grid : (k > 0 ? 36 + k : -1);
 			emitter.pushTransform(q -> {
-				boolean keep = keep(q, want);
-				if (keep && k > 0 && q.nominalFace() == Direction.UP) {
-					for (int i = 0; i < 4; i++) {
-						float dx = q.x(i) - 0.5F, dz = q.z(i) - 0.5F;
-						for (int r = 0; r < k; r++) {
-							float t = dx;
-							dx = -dz;
-							dz = t;
-						}
-						q.pos(i, 0.5F + dx, q.y(i), 0.5F + dz);
-					}
-				}
-				return keep;
-			});
-			super.emitQuads(emitter, view, pos, state, random, cullTest);
-			emitter.popTransform();
-		}
-
-		private static boolean keep(net.fabricmc.fabric.api.renderer.v1.mesh.MutableQuadView q, int tile) {
-			{
 				int t = q.tintIndex();
 				if (t >= 0) {
-					if (t != tile) {
-						return false;           // a big-pad tile we don't need here
+					if (t != want) {
+						return false;
 					}
 					q.tintIndex(-1);
 					for (int i = 0; i < 4; i++) {
@@ -151,9 +122,11 @@ public final class BoostPadModels {
 					}
 					return true;
 				}
-				// the normal 1x1 top makes way for the big-pad tile
-				return tile < 0 || q.nominalFace() != Direction.UP;
-			}
+				// the plain 1x1 top makes way when another picture is used
+				return want < 0 || q.nominalFace() != Direction.UP;
+			});
+			super.emitQuads(emitter, view, pos, state, random, cullTest);
+			emitter.popTransform();
 		}
 
 		@Override
