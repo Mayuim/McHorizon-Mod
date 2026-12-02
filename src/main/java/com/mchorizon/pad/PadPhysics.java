@@ -81,7 +81,7 @@ public final class PadPhysics {
 		} else if (under == launchCarpet) {
 			Vec3 v = p.getDeltaMovement();
 			p.setDeltaMovement(v.x * 0.3, launchUp, v.z * 0.3);
-			launchDir = BoostPadModels.arrow(p.level().getBlockState(p.blockPosition().below()));
+			launchDir = BoostPadModels.arrow(p.level().getBlockState(BoostPadModels.anchor(p.level(), p.blockPosition(), under).below()));
 			launchIn = launchDelay;
 			cooldown = 8 + launchDelay;
 		}

@@ -51,6 +51,18 @@ public final class BoostPadModels {
 		};
 	}
 
+	/**
+	 * The block whose terracotta decides a pad's direction: for a big 3x3 pad its middle carpet
+	 * (so all 9 pieces always turn together), otherwise the carpet itself.
+	 */
+	public static BlockPos anchor(BlockAndTintGetter view, BlockPos pos, Block block) {
+		int grid = tile(view, pos, block);
+		if (grid < 0) {
+			return pos;
+		}
+		return pos.offset(1 - grid % 3, 0, 1 - grid / 3);
+	}
+
 	/** The direction a glazed terracotta under a pad points the pad (null if it isn't one). */
 	public static @Nullable Direction arrow(BlockState below) {
 		if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(below.getBlock()).getPath().endsWith("_glazed_terracotta")
@@ -93,8 +105,8 @@ public final class BoostPadModels {
 		@Override
 		public void emitQuads(QuadEmitter emitter, BlockAndTintGetter view, BlockPos pos, BlockState state, RandomSource random,
 				Predicate<@Nullable Direction> cullTest) {
-			int k = turns(view, pos);
 			int grid = tile(view, pos, state.getBlock());
+			int k = turns(view, anchor(view, pos, state.getBlock()));
 			int tile = grid;
 			if (grid >= 0 && k > 0) {
 				// the big picture turns as a whole: this spot shows the tile that turned into it
