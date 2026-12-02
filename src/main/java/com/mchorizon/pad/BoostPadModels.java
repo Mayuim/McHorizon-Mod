@@ -36,6 +36,31 @@ public final class BoostPadModels {
 				PADS.contains(context.state().getBlock()) ? new PadModel(model) : model));
 	}
 
+	/**
+	 * Which way the pad's arrows point, as quarter turns clockwise from south (0 = south, 1 = west,
+	 * 2 = north, 3 = east). Set by a glazed terracotta under the pad: the arrows point the way you
+	 * were looking when you placed it. No terracotta = south.
+	 */
+	public static int turns(BlockAndTintGetter view, BlockPos pos) {
+		Direction d = arrow(view.getBlockState(pos.below()));
+		return d == null ? 0 : switch (d) {
+			case WEST -> 1;
+			case NORTH -> 2;
+			case EAST -> 3;
+			default -> 0;
+		};
+	}
+
+	/** The direction a glazed terracotta under a pad points the pad (null if it isn't one). */
+	public static @Nullable Direction arrow(BlockState below) {
+		if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(below.getBlock()).getPath().endsWith("_glazed_terracotta")
+				|| !below.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)) {
+			return null;
+		}
+		// glazed terracotta faces the player who placed it, so the opposite is where they were looking
+		return below.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getOpposite();
+	}
+
 	/** Which big-pad tile this block shows (0..8, row by row from the north-west corner), or -1 for the normal 1x1 pad. */
 	static int tile(BlockAndTintGetter view, BlockPos pos, Block block) {
 		int west = run(view, pos, block, Direction.WEST), east = run(view, pos, block, Direction.EAST);
@@ -68,8 +93,41 @@ public final class BoostPadModels {
 		@Override
 		public void emitQuads(QuadEmitter emitter, BlockAndTintGetter view, BlockPos pos, BlockState state, RandomSource random,
 				Predicate<@Nullable Direction> cullTest) {
-			int tile = tile(view, pos, state.getBlock());
+			int k = turns(view, pos);
+			int grid = tile(view, pos, state.getBlock());
+			int tile = grid;
+			if (grid >= 0 && k > 0) {
+				// the big picture turns as a whole: this spot shows the tile that turned into it
+				int gx = grid % 3, gz = grid / 3;
+				for (int i = 0; i < k; i++) {
+					int sx = gz, sz = 2 - gx;
+					gx = sx;
+					gz = sz;
+				}
+				tile = gz * 3 + gx;
+			}
+			final int want = tile;
 			emitter.pushTransform(q -> {
+				boolean keep = keep(q, want);
+				if (keep && k > 0 && q.nominalFace() == Direction.UP) {
+					for (int i = 0; i < 4; i++) {
+						float dx = q.x(i) - 0.5F, dz = q.z(i) - 0.5F;
+						for (int r = 0; r < k; r++) {
+							float t = dx;
+							dx = -dz;
+							dz = t;
+						}
+						q.pos(i, 0.5F + dx, q.y(i), 0.5F + dz);
+					}
+				}
+				return keep;
+			});
+			super.emitQuads(emitter, view, pos, state, random, cullTest);
+			emitter.popTransform();
+		}
+
+		private static boolean keep(net.fabricmc.fabric.api.renderer.v1.mesh.MutableQuadView q, int tile) {
+			{
 				int t = q.tintIndex();
 				if (t >= 0) {
 					if (t != tile) {
@@ -83,9 +141,7 @@ public final class BoostPadModels {
 				}
 				// the normal 1x1 top makes way for the big-pad tile
 				return tile < 0 || q.nominalFace() != Direction.UP;
-			});
-			super.emitQuads(emitter, view, pos, state, random, cullTest);
-			emitter.popTransform();
+			}
 		}
 
 		@Override

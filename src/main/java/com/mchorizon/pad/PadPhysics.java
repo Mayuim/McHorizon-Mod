@@ -24,6 +24,7 @@ public final class PadPhysics {
 	private static int launchDelay = 4;
 
 	private static int cooldown, launchIn = -1;
+	private static net.minecraft.core.Direction launchDir;
 
 	private PadPhysics() {
 	}
@@ -62,6 +63,9 @@ public final class PadPhysics {
 			// second half of a launch: the throw forward
 			Vec3 look = p.getLookAngle();
 			Vec3 dir = new Vec3(look.x, 0, look.z);
+			if (launchDir != null) {
+				dir = new Vec3(launchDir.getStepX(), 0, launchDir.getStepZ());   // the pad's arrows decide
+			}
 			dir = dir.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : dir.normalize();
 			p.setDeltaMovement(dir.x * launchForward, Math.max(p.getDeltaMovement().y, 0) + launchLift, dir.z * launchForward);
 			launchIn = -1;
@@ -77,6 +81,7 @@ public final class PadPhysics {
 		} else if (under == launchCarpet) {
 			Vec3 v = p.getDeltaMovement();
 			p.setDeltaMovement(v.x * 0.3, launchUp, v.z * 0.3);
+			launchDir = BoostPadModels.arrow(p.level().getBlockState(p.blockPosition().below()));
 			launchIn = launchDelay;
 			cooldown = 8 + launchDelay;
 		}
