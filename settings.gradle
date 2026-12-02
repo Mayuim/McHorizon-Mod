@@ -4,10 +4,16 @@ pluginManagement {
 			name = 'Fabric'
 			url = 'https://maven.fabricmc.net/'
 		}
-		mavenCentral()
-		// backup copy of Maven Central, for when it's unreachable from the build machines
+		// Google's copy of Maven Central first: Central itself rate-limits the shared build machines (HTTP 429)
 		maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+		mavenCentral()
 		gradlePluginPortal()
+	}
+}
+
+dependencyResolutionManagement {
+	repositories {
+		maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
 	}
 }
 
