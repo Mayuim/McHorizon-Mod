@@ -3,7 +3,7 @@
 	"id": "mchorizon",
 	"version": "${version}",
 	"name": "MCHorizons",
-	"description": "Required client mod for MC Horizons: real first-person paint guns held in your own skin's arms, with aim down sights, recoil and reload animations.",
+	"description": "Required client mod for MC Horizons: real first-person paint guns held in your own skin's arms, with aim down sights, recoil and reload animations, plus clear water.",
 	"authors": [
 		"Mayuim"
 	],
