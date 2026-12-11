@@ -15,6 +15,11 @@ CHECKS = [
      "net.minecraft.client.renderer.SubmitNodeCollector, int);"),
     ("net.minecraft.client.player.AbstractClientPlayer",
      "public float getFieldOfViewModifier(boolean, float);"),
+    # Walls client sim: invokers on block displays
+    ("net.minecraft.world.entity.Display", "private void setTransformation(com.mojang.math.Transformation);"),
+    ("net.minecraft.world.entity.Display", "private void setBrightnessOverride(net.minecraft.world.entity.Display$Brightness);"),
+    ("net.minecraft.world.entity.Display", "private void setGlowColorOverride(int);"),
+    ("net.minecraft.world.entity.Display$BlockDisplay", "private void setBlockState(net.minecraft.world.level.block.state.BlockState);"),
 ]
 
 jars = []

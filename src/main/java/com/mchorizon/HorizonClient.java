@@ -5,6 +5,8 @@ import com.mchorizon.pad.BoostPadModels;
 import com.mchorizon.pad.PadPhysics;
 import com.mchorizon.gun.GunTuning;
 import com.mchorizon.net.GunPayload;
+import com.mchorizon.net.WallsPayload;
+import com.mchorizon.walls.WallSim;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ClientModInitializer;
@@ -32,12 +34,17 @@ public class HorizonClient implements ClientModInitializer {
 		// which is how MCEvents knows the mod is installed.
 		PayloadTypeRegistry.playS2C().register(GunPayload.TYPE, GunPayload.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(GunPayload.TYPE, (payload, context) -> GunState.handle(payload.json()));
+		// Walls played client-side (registering it tells the server this mod can)
+		PayloadTypeRegistry.playS2C().register(WallsPayload.TYPE, WallsPayload.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(WallsPayload.TYPE, (payload, context) -> WallSim.handle(payload.json()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			GunState.clear();
 			PadPhysics.reset();
+			WallSim.reset();
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(GunState::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(PadPhysics::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(WallSim::tick);
 
 		// guns with a red dot: no crosshair while aiming, the dot is your crosshair
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (g, delta) -> {
