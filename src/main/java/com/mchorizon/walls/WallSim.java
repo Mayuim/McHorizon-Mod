@@ -228,7 +228,7 @@ public final class WallSim {
 				((BlockDisplayAccessor) d).mchorizon$setBlockState(w.block);
 				Vector3f scale = axisX ? new Vector3f(thick, run, 1) : new Vector3f(1, run, thick);
 				((DisplayAccessor) d).mchorizon$setTransformation(new Transformation(new Vector3f(), null, scale, null));
-				((DisplayAccessor) d).mchorizon$setBrightnessOverride(new Display.Brightness(15, 15));
+				((DisplayAccessor) d).mchorizon$setBrightnessOverride(new net.minecraft.util.Brightness(15, 15));
 				if (w.glow >= 0) {
 					d.setGlowingTag(true);
 					((DisplayAccessor) d).mchorizon$setGlowColorOverride(w.glow);

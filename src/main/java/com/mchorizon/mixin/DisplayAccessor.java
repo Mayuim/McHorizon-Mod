@@ -12,7 +12,7 @@ public interface DisplayAccessor {
 	void mchorizon$setTransformation(Transformation transformation);
 
 	@Invoker("setBrightnessOverride")
-	void mchorizon$setBrightnessOverride(Display.Brightness brightness);
+	void mchorizon$setBrightnessOverride(net.minecraft.util.Brightness brightness);
 
 	@Invoker("setGlowColorOverride")
 	void mchorizon$setGlowColorOverride(int color);
