@@ -5,9 +5,7 @@
 	"client": [
 		"AbstractClientPlayerMixin",
 		"ItemInHandRendererMixin",
-		"WaterFogMixin",
-		"BlockDisplayAccessor",
-		"DisplayAccessor"
+		"WaterFogMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

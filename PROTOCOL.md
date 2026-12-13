@@ -19,23 +19,3 @@ Every field is optional; a message can carry several.
 
 Paint guns are recognized by the item tag MCEvents puts on them:
 `minecraft:custom_data` → `PublicBukkitValues` → `"mcevents:paint_gun": "RIFLE" | "PISTOL"`.
-
-
-# Walls, client-side (mchorizon:walls)
-
-MCEvents → mod, plugin channel **`mchorizon:walls`**, UTF-8 JSON. Registering this channel tells the server the mod
-can play Walls on the client; the server only uses this mode when every player has it (setting `client-sim`).
-
-The server still decides the walls; the mod plays its timeline back `delay` ticks behind and does the visuals
-(client-only block displays), collision (client-only barrier blocks) and knockback itself. The server only steps in
-if someone stays inside a wall it knows they saw.
-
-| Message | Meaning |
-|---|---|
-| `{"start": {axisX, axisMin, axisMax, crossMin, floorY, width, height, thick, rise, delay}}` | A Walls game starts: lane geometry. Tick 0. |
-| `{"t": <tick>, "f": <0..1>, "ops": [...]}` | One per server tick, in order. `f` = how far the moving walls are toward their next block. |
-| `{"end": true}` | Game over: remove everything. |
-
-Ops (in order within a tick): `{"sp": {id, plane, dir, mul, hold, block, special?, glow?, rows: ["0101..", ...]}}` spawn
-(rows bottom to top, `1` = solid), `{"pl": {"<id>": plane}}` new planes, `{"rm": id}` remove, `{"sh": {id, rows}}`
-new shape, `{"fl": id}` flash white (shapeshifter warning), `{"kb": strength}` knockback strength.
