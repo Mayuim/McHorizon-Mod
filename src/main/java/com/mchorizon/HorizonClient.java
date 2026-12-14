@@ -5,6 +5,8 @@ import com.mchorizon.pad.BoostPadModels;
 import com.mchorizon.pad.PadPhysics;
 import com.mchorizon.gun.GunTuning;
 import com.mchorizon.net.GunPayload;
+import com.mchorizon.net.AvalanchePayload;
+import com.mchorizon.avalanche.AvalancheView;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ClientModInitializer;
@@ -32,12 +34,17 @@ public class HorizonClient implements ClientModInitializer {
 		// which is how MCEvents knows the mod is installed.
 		PayloadTypeRegistry.playS2C().register(GunPayload.TYPE, GunPayload.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(GunPayload.TYPE, (payload, context) -> GunState.handle(payload.json()));
+		// Avalanche: the mod draws the snowballs (registering it tells the server this mod can)
+		PayloadTypeRegistry.playS2C().register(AvalanchePayload.TYPE, AvalanchePayload.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(AvalanchePayload.TYPE, (payload, context) -> AvalancheView.handle(payload.json()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			AvalancheView.reset();
 			GunState.clear();
 			PadPhysics.reset();
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(GunState::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(PadPhysics::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(AvalancheView::tick);
 
 		// guns with a red dot: no crosshair while aiming, the dot is your crosshair
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (g, delta) -> {

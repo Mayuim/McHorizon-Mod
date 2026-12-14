@@ -19,3 +19,15 @@ Every field is optional; a message can carry several.
 
 Paint guns are recognized by the item tag MCEvents puts on them:
 `minecraft:custom_data` → `PublicBukkitValues` → `"mcevents:paint_gun": "RIFLE" | "PISTOL"`.
+
+# Avalanche, drawn by the mod (`mchorizon:avalanche`)
+
+Server to client, UTF-8 JSON, no length prefix. Registering the channel tells the server the mod can draw Avalanche.
+The server hides its own snowball displays from players who have it; hits are still decided by the server.
+
+- `{"start":{"b1":"minecraft:snow_block","b2":"minecraft:powder_snow","ax":true,"down":1,"delay":1}}`: a game started.
+  `ax` true = downhill is along X, `down` is +1 or -1, `delay` = ticks the mod plays behind.
+- `{"t":123,"b":[[id,x,y,z,r,angle,giant],...]}`: every tick, every snowball (centre, radius, roll angle, 1 = giant).
+  A snowball missing from the list is gone.
+- `{"end":true}`: the game ended, remove every snowball.
+
